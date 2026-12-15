@@ -21,7 +21,7 @@
     "release:minor": "bash ./scripts/deploy.sh minor",
     "release:major": "bash ./scripts/deploy.sh major",
     "release:dry": "bash ./scripts/deploy.sh patch --dry-run",
-    "prepare": "husky"
+    "hooks": "husky"
   },
   "devDependencies": {
     "@types/bun": "^1.4.4",

@@ -2,6 +2,14 @@
 
 Dieses Changelog dokumentiert Aenderungen am Shared-Paket `@otto-kirchheim/nebengeld-shared`.
 
+## 2026-12-15 (7)
+
+### chore (kein `prepare`-Skript mehr)
+
+- `"prepare": "husky"` entfaellt: bei einer Git-Abhaengigkeit lief es beim Installieren im Konsumenten (ohne husky, ohne Hooks)
+  und wurde dort von Bun als blockiertes Postinstall gemeldet bzw. ueber `trustedDependencies` sinnlos ausgefuehrt.
+- Git-Hooks fuer die Entwicklung in diesem Paket einmalig per `bun run hooks` (= `husky`) einrichten, z. B. nach einem frischen Klon.
+
 ## 2026-12-15 (6)
 
 ### fix (Format-Pruefung strenger), feat (Taetigkeits-Vorschlaege)
