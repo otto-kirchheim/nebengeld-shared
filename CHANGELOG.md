@@ -2,6 +2,19 @@
 
 Dieses Changelog dokumentiert Aenderungen am Shared-Paket `@otto-kirchheim/nebengeld-shared`.
 
+## 2026-12-15 (5)
+
+### feat (Festwerte: Bundesland, Entgeltgruppe, Vorschlagslisten)
+
+- Neu `stammdaten.ts`: `BUNDESLAND_CODES`/`BUNDESLAENDER` (eine Quelle statt vier Kopien im Frontend und
+  Backend), `ENTGELTGRUPPEN` je Serie (erste Ziffer: 101-113, 201-213 mit 266/277/288, 301-313 mit 355,
+  442-447, 501-513 mit 588, 601-613; Reihenfolge = fachliche Rangfolge, Zwischenstufen sind die Werte ueber x13 ausser Serie 4), `ENTGELTGRUPPEN_ALLE`,
+  `ENTGELTGRUPPEN_ZWISCHENSTUFEN` (266, 277, 288, 355, 588), `entgeltgruppeSerie`, `entgeltgruppeDavor`
+  (Vorschlag fuer EA: regulaere Stufe davor in der Serie, Zwischenstufen uebersprungen: 208 und 288 -> 207),
+  `GEWERK_VORSCHLAEGE` (LST, FB, OL, 50Hz) und `GRUNDTAETIGKEIT_VORSCHLAEGE`.
+- Bewusst keine Admin-Pflege: Aenderung = Release dieses Pakets. `Pers.Entgeltgruppe` wird nicht hart
+  validiert (Bestandswerte wie "EG 5" duerfen das Speichern nicht blockieren).
+
 ## 2026-10-29 (4)
 
 ### feat (PDF-Formate als Muster)
