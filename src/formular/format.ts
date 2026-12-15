@@ -44,6 +44,10 @@ const BUCHSTABE = /\p{L}/u;
  */
 const ZAHLEN_KERN = /[#0](?:[#0]|[. ](?=[#0]))*(?:,[#0]+)?/g;
 
+/** Obergrenzen der Zahlenmuster (`Intl.NumberFormat` wirft darüber). */
+const MAX_GANZSTELLEN = 21;
+const MAX_NACHKOMMASTELLEN = 100;
+
 export interface Zahlenmuster {
   praefix: string;
   suffix: string;
@@ -117,11 +121,25 @@ function zerlegeZahl(muster: string): Zahlenmuster | { fehler: string } | null {
   const [ganz = '', bruch = ''] = kern[0].split(',');
   const trenner = [...new Set(ganz.replace(/[#0]/g, ''))];
   if (trenner.length > 1) return { fehler: 'Punkt und Leerzeichen gemischt – nur einen Tausendertrenner verwenden' };
+  // Punkt ist Tausendertrenner (3er-Gruppen), nie Dezimaltrenner: `0.00 €` würde sonst 1234,5 als "12.35 €" drucken.
+  if (trenner[0] === '.' && ganz.length - ganz.lastIndexOf('.') - 1 !== 3)
+    return { fehler: 'Punkt ist der Tausendertrenner (3er-Gruppen) – als Dezimaltrenner Komma verwenden' };
+  // Ziffern und `-` im Text um den Kern würden als Literal mitgedruckt (`0,1` → "5,1"), `-` doppelt zum Vorzeichen.
+  for (const teil of [maske.slice(0, start), maske.slice(ende)]) {
+    if (/[1-9]/.test(teil)) return { fehler: 'Ziffer außerhalb des Zahlenmusters – Text mit Ziffern in [ ] setzen' };
+  }
+  if (maske.slice(0, start).includes('-'))
+    return { fehler: 'Das Vorzeichen setzt das Format selbst – kein - vor der Zahl im Muster' };
+  const minInt = Math.max(1, [...ganz].filter(z => z === '0').length);
+  if (minInt > MAX_GANZSTELLEN || bruch.length > MAX_NACHKOMMASTELLEN)
+    return {
+      fehler: `Höchstens ${MAX_GANZSTELLEN} Stellen vor und ${MAX_NACHKOMMASTELLEN} nach dem Komma`,
+    };
   const text = (teil: string) => teil.replace(LITERAL, treffer => treffer.slice(1, -1));
   return {
     praefix: text(muster.slice(0, start)),
     suffix: text(muster.slice(ende)),
-    minInt: Math.max(1, [...ganz].filter(z => z === '0').length),
+    minInt,
     gruppe:
       trenner.length === 1 ? { trenner: trenner[0]!, groesse: ganz.length - ganz.lastIndexOf(trenner[0]!) - 1 } : null,
     minFrac: [...bruch].filter(z => z === '0').length,
@@ -164,6 +182,10 @@ export function pruefeFormat(muster: string): FormatPruefung {
 
   const zahl = zerlegeZahl(muster);
   if (zahl) return 'fehler' in zahl ? zahl : { art: 'zahl' };
+
+  // Zu lange Läufe (`DDD`, `MMMMM`, `HHH`) zerfielen sonst in zwei Tokens (`DD`+`D`) und druckten Unsinn ("055").
+  const langerLauf = ohneLiterale(muster).match(/D{3,}|M{5,}|d{5,}|H{3,}|m{3,}|s{3,}/);
+  if (langerLauf) return { fehler: `"${langerLauf[0]}" ist kein Token – höchstens DD, MMMM, dddd, HH, mm oder ss` };
 
   const rest = muster.replace(DATUM_TOKEN_REGEX, '');
   const fremd = [...rest].find(z => BUCHSTABE.test(z));

@@ -116,7 +116,9 @@ export const GRUNDTAETIGKEIT_VORSCHLAEGE: readonly string[] = [
   'Arbeiter',
   'Facharbeiter',
   'Weichenmechaniker',
+  'LST-Elektroniker',
   'Signalmechaniker',
   'Signalmechaniker RBEG',
+  'Werkmeister',
   'Meister',
 ];

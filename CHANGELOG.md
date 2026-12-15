@@ -2,6 +2,16 @@
 
 Dieses Changelog dokumentiert Aenderungen am Shared-Paket `@otto-kirchheim/nebengeld-shared`.
 
+## 2026-12-15 (6)
+
+### fix (Format-Pruefung strenger), feat (Taetigkeits-Vorschlaege)
+
+- `pruefeFormat`: Punkt als Tausendertrenner muss 3er-Gruppen bilden (Dezimaltrenner ist das Komma); Ziffern
+  1-9 ausserhalb des Zahlenmusters und ein `-` im Praefix sind Fehler (das Vorzeichen setzt das Format
+  selbst); hoechstens 21 Stellen vor und 100 nach dem Komma; Token-Folgen wie `DDD`, `MMMMM`, `HHH` sind kein Token.
+- Alle Vorschlaege (`FORMAT_VORSCHLAEGE`) und die migrierten Produktionsvorlagen bleiben gueltig.
+- `GRUNDTAETIGKEIT_VORSCHLAEGE` um `LST-Elektroniker` und `Werkmeister` ergaenzt.
+
 ## 2026-12-15 (5)
 
 ### feat (Festwerte: Bundesland, Entgeltgruppe, Vorschlagslisten)

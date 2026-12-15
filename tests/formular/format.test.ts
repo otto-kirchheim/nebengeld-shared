@@ -68,6 +68,39 @@ describe('pruefeFormat', () => {
   });
 });
 
+describe('pruefeFormat: Muster, die still falsche Werte drucken würden', () => {
+  it('Punkt ist nur Tausendertrenner (3er-Gruppen), nie Dezimaltrenner', () => {
+    for (const muster of ['0.00 €', '0.0', '#.##0.00', '00.00']) expect(pruefeFormat(muster).fehler).toContain('Punkt');
+    for (const muster of ['#.##0', '0.000', '#.##0,00 €', '#.##0,##'])
+      expect(pruefeFormat(muster).fehler).toBeUndefined();
+  });
+
+  it('lehnt Ziffern außerhalb des Zahlenmusters ab, außer in [ ]', () => {
+    expect(pruefeFormat('0,1').fehler).toContain('Ziffer');
+    expect(pruefeFormat('Nr. 5 0').fehler).toContain('Ziffer');
+    expect(pruefeFormat('0 [Tage]').fehler).toBeUndefined();
+    expect(pruefeFormat('[2026]0').fehler).toBeUndefined();
+  });
+
+  it('lehnt - vor der Zahl ab (Vorzeichen setzt das Format selbst)', () => {
+    expect(pruefeFormat('-#.##0,00').fehler).toContain('Vorzeichen');
+    expect(pruefeFormat('0 [-]').fehler).toBeUndefined();
+  });
+
+  it('begrenzt Stellen, sonst wirft Intl.NumberFormat beim Rendern', () => {
+    expect(pruefeFormat('0'.repeat(22)).fehler).toContain('Höchstens');
+    expect(pruefeFormat('0,' + '0'.repeat(101)).fehler).toContain('Höchstens');
+    expect(pruefeFormat('0'.repeat(21)).fehler).toBeUndefined();
+  });
+
+  it('lehnt zu lange Datums-Token-Läufe ab', () => {
+    for (const muster of ['DDD', 'DDDD', 'MMMMM', 'HHH', 'mmm', 'ddddd'])
+      expect(pruefeFormat(muster).fehler).toContain('kein Token');
+    for (const muster of ['DD.MM.YYYY', 'dddd', 'MMMM', 'HH:mm', 'H:mm', 'HH:mm:ss'])
+      expect(pruefeFormat(muster).art).toBe('datum');
+  });
+});
+
 describe('zerlegeZahlenmuster', () => {
   it('zerlegt Währung', () => {
     expect(zerlegeZahlenmuster('#.##0,00 €')).toEqual({
