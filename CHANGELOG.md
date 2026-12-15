@@ -2,6 +2,14 @@
 
 Dieses Changelog dokumentiert Aenderungen am Shared-Paket `@otto-kirchheim/nebengeld-shared`.
 
+## 2026-12-15 (8)
+
+### fix (alte Formatnamen: nur eigene Eintraege)
+
+- Neu `alterFormatErsatz(name)`: Ersatzmuster eines alten Formatnamens, geprueft mit `Object.hasOwn`. `pruefeFormat` nutzt es
+  statt `ALTE_FORMATE[muster]`; ein Name wie `constructor` oder `toString` (Eigenschaft von `Object.prototype`) galt
+  bisher als "altes Format". Die Migration `migrate-format-muster.ts` (backend) nutzt dieselbe Funktion.
+
 ## 2026-12-15 (7)
 
 ### chore (kein `prepare`-Skript mehr)

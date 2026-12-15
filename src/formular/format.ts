@@ -33,6 +33,17 @@ export const ALTE_FORMATE: Readonly<Record<string, string>> = {
   oe: '@oe',
 };
 
+/**
+ * Ersatzmuster zu einem alten Formatnamen. Nur eigene Einträge von `ALTE_FORMATE` zählen: ein Name wie `constructor` oder
+ * `toString` (Eigenschaft von `Object.prototype`) ist kein altes Format.
+ *
+ * @param name - Möglicher alter Formatname.
+ * @returns Das Ersatzmuster, `undefined` wenn `name` kein altes Format ist.
+ */
+export function alterFormatErsatz(name: string): string | undefined {
+  return Object.hasOwn(ALTE_FORMATE, name) ? ALTE_FORMATE[name] : undefined;
+}
+
 /** Teilmenge der dayjs-Format-Tokens; Reihenfolge der Alternativen wie im dayjs-eigenen Regex. */
 export const DATUM_TOKEN_REGEX = /\[[^\]]*]|YYYY|YY|M{1,4}|D{1,2}|d{1,4}|H{1,2}|m{1,2}|s{1,2}/g;
 
@@ -169,7 +180,7 @@ export function zerlegeZahlenmuster(muster: string): Zahlenmuster | null {
 export function pruefeFormat(muster: string): FormatPruefung {
   if (muster.trim() === '') return { fehler: 'Format ist leer' };
 
-  const ersatz = ALTE_FORMATE[muster];
+  const ersatz = alterFormatErsatz(muster);
   if (ersatz !== undefined) return { fehler: `Altes Format "${muster}" – neu: ${ersatz}` };
 
   if (muster.startsWith('@')) {

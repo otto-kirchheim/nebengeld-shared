@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import {
   ALTE_FORMATE,
+  alterFormatErsatz,
   datumTokens,
   findeFormatPlatzhalter,
   pruefeFormat,
@@ -49,6 +50,14 @@ describe('pruefeFormat', () => {
       expect(pruefeFormat(neu).art).toBeDefined();
     }
   });
+
+  it.each(['constructor', 'toString', 'hasOwnProperty', '__proto__'])(
+    '%s ist kein altes Format (Eigenschaft von Object.prototype)',
+    name => {
+      expect(alterFormatErsatz(name)).toBeUndefined();
+      expect(pruefeFormat(name).fehler ?? '').not.toContain('Altes Format');
+    },
+  );
 
   it('meldet fremde Buchstaben im Datum', () => {
     expect(pruefeFormat('DD.MM.YYYY Uhr').fehler).toBe('"U" ist kein Datums-Token – Text in [ ] setzen');
