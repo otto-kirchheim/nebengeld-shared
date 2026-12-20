@@ -1,1 +1,1 @@
-bun fmt --staged && bun lint --no-script --staged && bun run typecheck
+bun fmt --staged 'src/**/*.ts' 'tests/**/*.ts' && bun lint --no-script --staged && bun run typecheck

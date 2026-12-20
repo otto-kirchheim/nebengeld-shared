@@ -9,7 +9,7 @@ Dieses Changelog dokumentiert Aenderungen am Shared-Paket `@otto-kirchheim/neben
 - Bun 1.5.0 (`.bun-version`, `@types/bun` 1.5), `typescript` 7.1 (vorher 6.0; `bun check` ist eingebaut und braucht das Paket nicht).
 - Neu `bun run lint` (`bun lint`, Standardregeln), `format` und `format:check` mit `.prettierrc` im Frontend-Stil;
   nur zwei Testdateien umformatiert, `src/` unveraendert.
-- Pre-Commit formatiert und lintet die gestagten Dateien, danach `typecheck`. Muss eine teilweise gestagte Datei
+- Pre-Commit formatiert die gestagten Dateien unter `src/` und `tests/`, lintet die gestagten Dateien, danach `typecheck`. Muss eine teilweise gestagte Datei
   formatiert werden, bricht der Commit ab.
 - `bunfig.toml`: `minimumReleaseAge` 3 Tage.
 - Neu `.github/workflows/ci.yml`: typecheck, lint, format:check, test auf `dev`, `main` und Pull Requests.
