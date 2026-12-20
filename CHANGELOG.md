@@ -2,6 +2,13 @@
 
 Dieses Changelog dokumentiert Aenderungen am Shared-Paket `@otto-kirchheim/nebengeld-shared`.
 
+## 2026-12-20 (2)
+
+### chore (atomarer Push, Dependabot)
+
+- `scripts/deploy.sh` veroeffentlicht `main` und `dev` mit einem `git push --atomic`.
+- Dependabot (bun, GitHub Actions) gegen `dev`.
+
 ## 2026-12-20 (1)
 
 ### chore (Bun 1.5, TypeScript 7.1, Lint, Format, CI)
