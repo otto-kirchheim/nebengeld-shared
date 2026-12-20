@@ -2,7 +2,10 @@ import { describe, expect, it } from 'bun:test';
 import { resolve } from '../../src/formular/resolve';
 import type { Layout, Registry } from '../../src/formular/types';
 
-const leeresLayout: Layout = { template: '', seiten: [{ quelle: 0, bereiche: [{ tabelle: 'haupt', startY: 0, maxZeilen: 1 }], felder: {} }] };
+const leeresLayout: Layout = {
+  template: '',
+  seiten: [{ quelle: 0, bereiche: [{ tabelle: 'haupt', startY: 0, maxZeilen: 1 }], felder: {} }],
+};
 
 function macheVersion(version: string, gueltigVon: string, gueltigBis: string | null) {
   return {
@@ -18,10 +21,7 @@ describe('resolve', () => {
   const registry: Registry = {
     ez: {
       titel: 'Zulagenzettel',
-      versionen: [
-        macheVersion('v1', '2025-01-01', '2026-01-01'),
-        macheVersion('v2', '2026-01-01', null),
-      ],
+      versionen: [macheVersion('v1', '2025-01-01', '2026-01-01'), macheVersion('v2', '2026-01-01', null)],
     },
   };
 

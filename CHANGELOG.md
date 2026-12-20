@@ -2,6 +2,25 @@
 
 Dieses Changelog dokumentiert Aenderungen am Shared-Paket `@otto-kirchheim/nebengeld-shared`.
 
+## 2026-12-20 (2)
+
+### chore (atomarer Push, Dependabot)
+
+- `scripts/deploy.sh` veroeffentlicht `main` und `dev` mit einem `git push --atomic`.
+- Dependabot (bun, GitHub Actions) gegen `dev`.
+
+## 2026-12-20 (1)
+
+### chore (Bun 1.5, TypeScript 7.1, Lint, Format, CI)
+
+- Bun 1.5.0 (`.bun-version`, `@types/bun` 1.5), `typescript` 7.1 (vorher 6.0; `bun check` ist eingebaut und braucht das Paket nicht).
+- Neu `bun run lint` (`bun lint`, Standardregeln), `format` und `format:check` mit `.prettierrc` im Frontend-Stil;
+  nur zwei Testdateien umformatiert, `src/` unveraendert.
+- Pre-Commit formatiert die gestagten Dateien unter `src/` und `tests/`, lintet die gestagten Dateien, danach `typecheck`. Muss eine teilweise gestagte Datei
+  formatiert werden, bricht der Commit ab.
+- `bunfig.toml`: `minimumReleaseAge` 3 Tage.
+- Neu `.github/workflows/ci.yml`: typecheck, lint, format:check, test auf `dev`, `main` und Pull Requests.
+
 ## 2026-12-15 (8)
 
 ### fix (alte Formatnamen: nur eigene Eintraege)

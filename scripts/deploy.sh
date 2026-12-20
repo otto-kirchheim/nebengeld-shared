@@ -12,7 +12,7 @@
 #      `--force` releast trotzdem (z. B. Dependency-/Skript-Updates sollen auf `main`)
 #   2. Checks (typecheck + test)
 #   3. Version in package.json anheben, Release-Commit auf `dev`
-#   4. `dev` nach `main` mergen (--no-ff), beide Branches pushen, zurueck auf `dev`
+#   4. `dev` nach `main` mergen (--no-ff), zurueck auf `dev`, beide Branches in einem atomaren Push
 #
 # Verwendung:
 #   ./scripts/deploy.sh <patch|minor|major> [--dry-run] [--skip-checks] [--no-push] [--force]
@@ -149,15 +149,12 @@ run_cmd git checkout "$TARGET_BRANCH"
 run_cmd git pull --ff-only "$REMOTE" "$TARGET_BRANCH"
 run_cmd git merge --no-ff "$SOURCE_BRANCH" -m "chore: deploy ${SOURCE_BRANCH} to ${TARGET_BRANCH} (v${VERSION_NEU})"
 
-if [[ "$PUSH_CHANGES" == true ]]; then
-  run_cmd git push "$REMOTE" "$TARGET_BRANCH"
-fi
-
 run_cmd git checkout "$SOURCE_BRANCH"
 run_cmd git merge --ff-only "$TARGET_BRANCH"
 
+# Ein atomarer Push: main und dev kommen zusammen auf dem Remote an oder gar nicht.
 if [[ "$PUSH_CHANGES" == true ]]; then
-  run_cmd git push "$REMOTE" "$SOURCE_BRANCH"
+  run_cmd git push --atomic "$REMOTE" "$TARGET_BRANCH" "$SOURCE_BRANCH"
 fi
 
 echo "✅ shared ${VERSION_NEU} ist auf '${TARGET_BRANCH}' freigegeben; frontend/backend koennen jetzt releasen."
