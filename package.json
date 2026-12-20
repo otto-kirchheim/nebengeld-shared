@@ -1,6 +1,6 @@
 {
   "name": "@otto-kirchheim/nebengeld-shared",
-  "version": "0.9.3",
+  "version": "0.10.0",
   "description": "Gemeinsame Typen, Enums und Konstanten fuer DB-Nebengeld Backend + Frontend",
   "license": "MIT",
   "private": false,
@@ -16,16 +16,20 @@
   },
   "scripts": {
     "typecheck": "bun check",
+    "lint": "bun lint --no-script",
+    "lint:fix": "bun lint --no-script --fix",
+    "format": "bun fmt 'src/**/*.ts' 'tests/**/*.ts'",
+    "format:check": "bun fmt --check 'src/**/*.ts' 'tests/**/*.ts'",
     "test": "bun test",
     "release:patch": "bash ./scripts/deploy.sh patch",
     "release:minor": "bash ./scripts/deploy.sh minor",
     "release:major": "bash ./scripts/deploy.sh major",
     "release:dry": "bash ./scripts/deploy.sh patch --dry-run",
-    "prepare": "husky"
+    "hooks": "husky"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.4",
+    "@types/bun": "^1.5.0",
     "husky": "^9.1.7",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   }
 }
