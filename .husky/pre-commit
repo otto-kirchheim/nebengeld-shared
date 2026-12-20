@@ -1,1 +1,1 @@
-bun run typecheck
+bun fmt --staged && bun lint --no-script --staged && bun run typecheck

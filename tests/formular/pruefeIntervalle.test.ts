@@ -2,7 +2,10 @@ import { describe, expect, it } from 'bun:test';
 import { pruefeIntervalle } from '../../src/formular/pruefeIntervalle';
 import type { Layout, Registry } from '../../src/formular/types';
 
-const leeresLayout: Layout = { template: '', seiten: [{ quelle: 0, bereiche: [{ tabelle: 'haupt', startY: 0, maxZeilen: 1 }], felder: {} }] };
+const leeresLayout: Layout = {
+  template: '',
+  seiten: [{ quelle: 0, bereiche: [{ tabelle: 'haupt', startY: 0, maxZeilen: 1 }], felder: {} }],
+};
 
 function macheVersion(version: string, gueltigVon: string, gueltigBis: string | null) {
   return {
