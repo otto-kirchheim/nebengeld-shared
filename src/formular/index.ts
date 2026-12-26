@@ -2,3 +2,4 @@ export * from './types';
 export * from './format';
 export * from './resolve';
 export * from './pruefeIntervalle';
+export * from './spaltenIds';

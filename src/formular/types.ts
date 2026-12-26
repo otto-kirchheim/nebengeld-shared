@@ -250,15 +250,19 @@ export type SonderZeileArt = 'kopf' | 'summe' | 'bereinigt' | 'summeGeld';
  * Platzierung (`TabellenBereich.sonderzeilen`). `bereinigt`/`summeGeld` ergeben nur bei einer
  * Spalte mit `listenPlatz` einen Wert (siehe `sonderZeileZelleWert()` in `wert.ts`).
  *
- * Bezug über die Position in `TabellenDef.spalten`, NICHT über `Spalte.key`: der bleibt bei vielen
- * Spaltenarten leer und mehrfach vergeben -- dynamische Spalten (`listenPlatz`) UND Ankreuz-Spalten
- * (`wenn`, deren Wert erst je Zeile aus der Bedingung entsteht) brauchen beide keinen flachen
- * Zeilenpfad und bleiben in der Praxis regelmäßig ohne `key`. Ein Bezug über `key` könnte sie dann
- * nicht unterscheiden -- betroffen wären z.B. alle sechs EWT-Zeitband-Ankreuzspalten auf einmal.
+ * Bezug über `spaltenId` (= `Spalte.id`), damit ein Seitenbereich mit eigenen Spalten sie in anderer
+ * Reihenfolge führen darf. NICHT über `Spalte.key`: der bleibt bei vielen Spaltenarten leer und
+ * mehrfach vergeben -- dynamische Spalten (`listenPlatz`) UND Ankreuz-Spalten (`wenn`, deren Wert
+ * erst je Zeile aus der Bedingung entsteht) brauchen beide keinen flachen Zeilenpfad. Ein Bezug
+ * über `key` könnte sie dann nicht unterscheiden -- betroffen wären z.B. alle sechs
+ * EWT-Zeitband-Ankreuzspalten auf einmal. Ältere Vorlagen ohne IDs: `spaltenIndex` (siehe
+ * `spalteFuerZelle()` und `mitSpaltenIds()`).
  */
 export interface SonderZeileZelle {
-  /** Index in `TabellenDef.spalten`. */
+  /** Index in `TabellenDef.spalten`; Bezug nur, solange `spaltenId` fehlt. */
   spaltenIndex: number;
+  /** `Spalte.id` der Tabellenspalte; hat Vorrang vor `spaltenIndex`. */
+  spaltenId?: string;
   art: SonderZeileArt;
   /** Ohne Angabe gilt `Spalte.format` -- eine Summen-/€-Zeile braucht praktisch immer ein eigenes,
    *  weil die Spalte selbst den Rohwert unformatiert zeigt. */
@@ -293,6 +297,11 @@ export interface SonderZeile {
 }
 
 export interface Spalte {
+  /**
+   * Feste Kennung für Sonderzeilen (`SonderZeileZelle.spaltenId`). Dieselbe Spalte trägt in der
+   * Tabelle und in den seiteneigenen Spaltenlisten dieselbe ID.
+   */
+  id?: string;
   key: string;
   x: number;
   /** rechte Zellkante — siehe `Feld`; die vertikale Lage kommt beim Spalten-Text aus dem Zeilenraster */

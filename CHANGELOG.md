@@ -2,6 +2,14 @@
 
 Dieses Changelog dokumentiert Aenderungen am Shared-Paket `@otto-kirchheim/nebengeld-shared`.
 
+## 2026-12-26 (1)
+
+### feat (feste Spalten-ID für Sonderzeilen)
+
+- Neu `Spalte.id` und `SonderZeileZelle.spaltenId`; `spaltenIndex` bleibt Rückfall für Vorlagen ohne ID.
+- Neu `formular/spaltenIds.ts`: `mitSpaltenIds()` vergibt IDs (alte Vorlagen nach Position, Ausgabe bleibt gleich),
+  `spalteFuerZelle()` löst eine Zelle auf.
+
 ## 2026-12-20 (2)
 
 ### chore (atomarer Push, Dependabot)
