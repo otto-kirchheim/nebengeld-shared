@@ -238,3 +238,14 @@ export interface IUserAdminRow {
   canCreateFormularVorlagen?: boolean;
   canEditFormularVorlagen?: boolean;
 }
+
+/** Einzelrechte am Benutzer, die nur der Super-Admin vergibt. */
+export const ADMIN_RECHTE_FELDER = [
+  'canEditVorgabenGeld',
+  'canEditProfileTemplates',
+  'canEditOwnTeamTemplatesOnly',
+  'canCreateFormularVorlagen',
+  'canEditFormularVorlagen',
+] as const satisfies readonly (keyof IUserAdminRow)[];
+
+export type AdminRecht = (typeof ADMIN_RECHTE_FELDER)[number];

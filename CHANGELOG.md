@@ -10,6 +10,7 @@ stehen in den Commit-Nachrichten.
 
 - Feste Spalten-ID für Sonderzeilen: `Spalte.id` und `SonderZeileZelle.spaltenId` (`spaltenIndex` bleibt Rückfall für
   Vorlagen ohne ID), dazu `mitSpaltenIds()` und `spalteFuerZelle()`.
+- `ADMIN_RECHTE_FELDER` (Typ `AdminRecht`): die Einzelrechte, die nur der Super-Admin vergibt, für Frontend und Backend.
 
 ### Änderungen
 
