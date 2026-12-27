@@ -11,11 +11,14 @@
 #      frontend/backend akzeptieren einen dev-Pin, solange dessen `src/` mit `main` identisch ist);
 #      `--force` releast trotzdem (z. B. Dependency-/Skript-Updates sollen auf `main`)
 #   2. Checks (typecheck + test)
-#   3. Version in package.json anheben, Release-Commit auf `dev`
+#   3. Version in package.json anheben, CHANGELOG.md stempeln, Release-Commit auf `dev`
 #   4. `dev` nach `main` mergen (--no-ff), zurueck auf `dev`, beide Branches in einem atomaren Push
 #
 # Verwendung:
-#   ./scripts/deploy.sh <patch|minor|major> [--dry-run] [--skip-checks] [--no-push] [--force]
+#   ./scripts/deploy.sh <patch|minor|major> [--dry-run] [--skip-checks] [--no-push] [--force] [--trotzdem]
+#
+# CHANGELOG.md: `## Unveröffentlicht` muss Inhalt haben (beim Commit gepflegt); der Release stempelt ihn zu
+# `## <Version> (<Datum>)` (scripts/changelog.ts). Breaking Changes (`!` im Betreff) verlangen minor/major.
 # =============================================================================
 
 set -euo pipefail
@@ -28,6 +31,7 @@ RUN_CHECKS=true
 PUSH_CHANGES=true
 DRY_RUN=false
 FORCE=false
+TROTZDEM=false
 
 usage() {
   cat <<EOF
@@ -41,6 +45,7 @@ Options:
   --no-push           Prepare release locally without pushing branches
   --dry-run           Show commands only, do not change anything
   --force             Release even without changes under src/
+  --trotzdem          Release "patch" trotz Breaking Changes seit dem letzten Release
   -h, --help          Show this help
 EOF
 }
@@ -62,6 +67,7 @@ while [[ $# -gt 0 ]]; do
     --no-push) PUSH_CHANGES=false ;;
     --dry-run) DRY_RUN=true ;;
     --force) FORCE=true ;;
+    --trotzdem) TROTZDEM=true ;;
     -h|--help)
       usage
       exit 0
@@ -141,7 +147,24 @@ else
   VERSION_NEU="${MAJOR}.${MINOR}.${PATCH}"
   echo "📦 Version ${VERSION_ALT} -> ${VERSION_NEU} (${NEUE_COMMITS} Commits)"
 
+  # Changelog: `## Unveröffentlicht` muss Inhalt haben (ausser mit --force: dann Hinweiszeile), Breaking Changes
+  # erzwingen minor/major. Beides vor dem Bump, damit nichts halb geaendert zurueckbleibt.
+  STEMPEL_ARGS=()
+  if ! bun scripts/changelog.ts check; then
+    if [[ "$FORCE" == true ]]; then
+      STEMPEL_ARGS=(--leer)
+    else
+      echo "❌ CHANGELOG.md: Abschnitt 'Unveröffentlicht' ist leer -- Änderungen werden beim Commit dort eingetragen." >&2
+      exit 1
+    fi
+  fi
+  BREAKING_ARGS=()
+  [[ "$TROTZDEM" == true ]] && BREAKING_ARGS=(--trotzdem)
+  bun scripts/changelog.ts breaking "$BUMP_TYPE" ${BREAKING_ARGS[@]+"${BREAKING_ARGS[@]}"}
+  bun scripts/changelog.ts show
+
   run_cmd sed -i -E "0,/\"version\": *\"[^\"]+\"/s//\"version\": \"${VERSION_NEU}\"/" package.json
+  run_cmd bun scripts/changelog.ts stamp "$VERSION_NEU" ${STEMPEL_ARGS[@]+"${STEMPEL_ARGS[@]}"}
   run_cmd git commit -am "chore(release): bump version to ${VERSION_NEU}"
 fi
 
